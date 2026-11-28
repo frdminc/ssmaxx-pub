@@ -1,0 +1,15 @@
+[project]
+name = "ad2-lv-emulator-ctrl"
+version = "0.1.0"
+description = "LV emulator controller skeleton for the AD2 bench (dummy loads only)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+hw = ["dwf"]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]
+testpaths = ["tests"]
