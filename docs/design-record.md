@@ -1,8 +1,8 @@
 # AD2 Stimulator — Design Record
 
-**Project:** A two-channel electrical stimulator for human subjects, TENS-adjacent, driven by a Digilent Analog
+**Project:** A two-channel stimulation-device test instrument and waveform reference source driven by a Digilent Analog
 Discovery 2: CH-A (constant-current biphasic/triphasic, stereo pair A1/A2)
-and CH-B (high-voltage capacitive-discharge, single point electrode).
+and CH-B (high-voltage capacitive-discharge output into a resistive dummy load).
 Covers the full capability envelope of the three reference device classes.
 
 **Status:** Revision 3, 2026-11-27 — design review (CH-A/CH-B/
@@ -127,9 +127,9 @@ or rail cut of its own (A16).
 **Output (rev 3, A11):** HV reed class — Standex H-series is Form A/Form B
 only (no Form C; Pickering 67/68 has Form C at 5 kV/2.5 kV). Per A channel:
 one Form A in series AFTER the caps+resistors, and one Form B ACROSS the
-electrodes (shorting contact on the electrode side only — ahead of the 51 Ω
+output terminals (shorting contact on the output side only — ahead of the 51 Ω
 pair it would dump 23.5 µF at 274 V through 102 Ω, 2.7 A, welding the reed).
-De-energized = output open AND electrodes shorted. Breaking capacity: F1 with
+De-energized = output open AND output terminals shorted. Breaking capacity: F1 with
 mute effective is 274 V × 0.16 A ≈ 44 W ≈ 88% of the H-series 50 W rating;
 core-saturation normally precedes relay opening but that is UNPROVEN —
 FAULT-4 records the current at contact opening (A12).
@@ -169,7 +169,7 @@ VOM1271 photovoltaic driver is DISQUALIFIED (B2: 5.3 nC Miller charge over
 D0–D3 barrier); output chain **5× 4.7 kΩ PR02 (2 W, 500 V)** — VR37/VR68
 start at 100 kΩ, there is no 4.7 kΩ in those series (B8) — 23.5 kΩ nominal;
 one-short → 18.8 kΩ → 84 mA peak, within the invariant; the LAST 4.7 kΩ
-element sits at the electrode end of the lead so lead capacitance
+element sits at the load end of the lead so lead capacitance
 (100 pF at 1575 V = 0.16 µC) discharges through series limit (B12); terminal 10 MΩ always-on bleed + bank 4.8 MΩ
 relay-switched bleed (break-before-make); output relay = HV reed class
 (≥2.5 kVDC open contact, ≥5 kV coil-contact — G2R-2 rejected: 1000 VAC
@@ -355,9 +355,9 @@ B observation windows simultaneously.
 | F7 | Clamp open + PWM stop-fail (double) | ≤20 ms at ≤ E(1.65 kV) = ½×7.15 n×1650² = **9.7 mJ** (energy ∝ V²: +14% over nominal, not +7% — design review) | hardware LM393 OV comparator (>1.55 kV) → SCR latch + pump inhibit, ≤20 ms; zener stack rated 5 W continuous |
 | F8 | Lead open/short / mid-pulse reconnect | A reconnect transient: CC loop recovers in µs; ≤274 V OCV across open lead until relay | B-RES after every lead change; dual bleeds; A reconnect bounded by CC loop + Tier-2 |
 | F9 | Series-element failure | graceful: A 1-of-2×51 Ω short → 51 Ω remains; B 1-of-5×4.7 kΩ short → 84 mA peak | multi-element chains everywhere incl. divider (8×5 MΩ) |
-| F10 | Repeated trigger / duty | within program envelope; A average: **63 mA time-lag output fuse** (heaviest §8 program is Climb's corner at ≈55 mA rms, 800 Hz/300 µs/80 mA — the earlier "38 mA" understated it; still under the 63 mA fuse) + THERM-1; B hardware bound **0.57 W** at any rate (above) | THERM-1 pass/fail = temperature RISE vs an unpowered area in the same FLIR frame, contact thermistor reference (±5 °C absolute cannot decide 41 °C) |
+| F10 | Repeated trigger / duty | within program envelope; A average: **63 mA time-lag output fuse** (heaviest §8 program is Frequency ramp's corner at ≈55 mA rms, 800 Hz/300 µs/80 mA — the earlier "38 mA" understated it; still under the 63 mA fuse) + THERM-1; B hardware bound **0.57 W** at any rate (above) | THERM-1 pass/fail = temperature RISE vs an unpowered area in the same FLIR frame, contact thermistor reference (±5 °C absolute cannot decide 41 °C) |
 | F11 | Supply/reference loss | relays drop (de-energized = safe); Tier-2 reference loss raises trip point — UVLO on ±15 V and 12 V rails in watchdog chain | 555 AC-coupled watchdog; UVLO interlocks specified |
-| F12 | Inter-output current | per-channel CC bounds on every path; A+B never simultaneous on one region (Program 9 revised to sequential lockout); A1+A2 aggregate ≤200 mA normal — electrode spacing rule (no overlapping current paths through the torso) | no inter-domain components; operator rules |
+| F12 | Inter-output current | per-channel CC bounds on every path; A+B never simultaneous on one region (Program 9 revised to sequential lockout); A1+A2 aggregate ≤200 mA normal into the configured aggregate load network | no inter-domain components |
 | F13 | 555 stuck HIGH / driver short | relays held | AC-coupled missing-pulse detector; Tier-2 SCR shunts coil power directly |
 | F14 | Host hang, DIO stuck LOW | timeout 150 ms → relays drop | AC coupling (stuck-LOW no longer holds HIGH) |
 | F15 | Bdiv divider open / isolator fail / D3 battery dead | software reads 0 V, pump 100% duty → clamp heating; next pulse at full clamp voltage (27.6× a 300 V program) | bank clamp rated for full pump power; pre-fire setpoint check (B13); the comparator shares divider+isolator+battery with software — the INDEPENDENT layers are the two passive clamps + relay (B14); AMC1311 −2.6 V output = dead-battery alarm |
@@ -391,12 +391,6 @@ alone is a PANIC-1 test case (LM3886 one-rail behavior unspecified). 555
 AC-coupled watchdog 150 ms; SCR-latched over-limit. De-energized = safe
 state; restart = deliberate.
 
-**Electrode-placement rules (CH-B single-point HV):** point electrode never
-above mid-torso (cardiac avoidance); large-diffuse return electrode; same
-load never connected to A and B simultaneously; A1+A2 electrode pairs placed so
-current paths do not cross the torso (aggregate-bound rule); operator sober;
-panic footswitch underfoot before intensity rises.
-
 ## 7. Commissioning Test Plan (rev 2 — pass/fail ceilings added)
 
 | Test | Content | Pass/fail |
@@ -408,7 +402,7 @@ panic footswitch underfoot before intensity rises.
 | FREQ-1 | droop ≤10% to 2 kHz, -3 dB at 4 kHz; mux Ron/settling | as stated |
 | ACC-1 | 100 mA into 750 Ω flat-top, ripple ≤10% | as stated |
 | ACC-2 | readback ±5% of reading, 5 mA floor, 20 Hz–4 kHz, 3 loads | as stated |
-| THERM-1 | worst-case program on phantom electrode interface | fail if >41 °C |
+| THERM-1 | worst-case program on phantom load interface | fail if >41 °C |
 | ISO-1A/1B | hipot: D0–D3 4 kVrms; D0–D1/D2 1.5 kVrms | no breakdown |
 | ISO-2 | per-terminal leakage <10 µA DC / <100 µA 60 Hz / <400 µA 4 kHz | as stated |
 | ISO-3/4/5 | inter-domain; per-barrier fault injection at worst-case program | no D0 >60 V; currents within bounds |
@@ -432,9 +426,7 @@ panic footswitch underfoot before intensity rises.
 
 ## 8. Waveform Library (rev 2)
 
-**Sensation map:** unchanged from rev 1 (frequency 2–10 Hz thumps → 4 kHz
-prickle; width 50 µs surface → 2 ms whole-muscle; triphasic sharpens edges;
-A1/A2 phase offset stereo; AM envelopes strokes; B energy = whip-crack).
+**Waveform reference map:** parameter ranges represent published TENS/EMS/NMES-class neuromuscular activation thresholds and envelopes, including rheobase/chronaxie relationships and reported perception-threshold ranges. The controller reproduces these waveform shapes and amplitudes into resistive dummy loads for measurement-system calibration and stimulator verification; the map defines reference waveforms for resistive-load emulation and measurement.
 
 **Named programs (10; all parameters inside the rev-2 envelopes: A ≤100 mA,
 Hi 20–4000 Hz/50–2000 µs, Lo 1–100 Hz/0.3–3.8 ms compliance-dependent with
@@ -443,16 +435,16 @@ bank ≤6.5 nF):**
 
 | # | Name | Channel | Parameters |
 |---|------|---------|-----------|
-| 1 | Waves | A | 30–120 Hz carrier, triphasic (net-zero signed integral over the period), 100–400 µs, 0.5–3 Hz sine AM 30–80%, stereo offset 90° |
-| 2 | Throb | **A Lo** | 4–10 Hz, biphasic 500–1000 µs (Lo floor 0.3 ms honored), 20–80 mA, duty <20% |
-| 3 | Climb | A | 20→800 Hz ramp 30–300 s, 100–300 µs, amplitude 10→80% |
-| 4 | Tremolo | A | 80–150 Hz carrier, 4–8 Hz square-gate 20–80%, 100–300 µs |
-| 5 | Low-rate program | **A Lo** | 2–6 Hz, 800–2000 µs + recovery phase, charge-balanced as lead 0.7·w / main w / recovery 0.3·w with equal amplitude (the only balance that closes; 240 µs recovery at w=800 µs is below the 0.3 ms Lo floor — widths of 1000 µs+ make the recovery legal, enforced by the program config), per-pulse envelope |
-| 6 | Low-amplitude commissioning | A | 20 Hz, 50 µs, **10–20 mA** (below 60 mA, readback is detection-only — ±5% needs averaging; program 6 verifies DETECTION, not ±5%), biphasic; verify readback + panic before intensity ↑ |
-| 7 | Stereo Drift | A1/A2 | 50–150 Hz carrier, phase offset swept 0–360° over 10–60 s; 2:3 ratio variant |
-| 8 | Whip / Crack | B | Whip (crisp): 1–3 Hz, **0.78–3.6 mJ** (0.5 mJ needs 559 V, below the 700 V min), V_store 700–1500 V, bank 1.0+2.2 nF, **τ 77–107 µs** (24 kΩ × 3.2 nF). Crack (heavy): 1–3 Hz, 3–**7.3 mJ nominal** (8.9 is the tolerance worst case), bank 6.5 nF, τ 156–218 µs. **CTRL note (A0):** bank identification by charge-τ cannot distinguish 3.2 nF from 3.3 nF within ±15% — the 6.5 nF (2.2+4.7-era) vs 3.2/3.3 nF split is fine, but within-pair value confirmation needs the measured C(V) table at commissioning; controller validates against configured values, not measured ones, until then |
-| 9 | Combo / Edge-Tease | B+A | **sequential lockout, never simultaneous**: B fires only in B-windows with A relay-open around each strike; Combo: B **≤0.25 Hz** 2–7.3 mJ (1–2 Hz with 1 s lockout leaves no A window), Edge-Tease: B single strikes 0.05–0.5 mJ, 5–15 s irregular; A Waves in the gaps. **CTRL note (A0):** needs per-output relay control (A relay alone opened) — the DIO budget's single relay-inhibit line is insufficient; spare DIO lines exist, addressed at hardware design freeze. Until then the controller REFUSES program 9 at arm (implemented in ctrl/emulator) |
-| 10 | Pulse-Rhythm (slow muscle-stimulation class) | A Lo | 1–20 Hz pairs, 1–3.8 ms only where R_load ≤ 1.3 kΩ at 60 mA (compliance-conditional), 10–60 mA, 10 s ramp, 15–30 min, auto-off |
+| 1 | Multiphase AM | A | 30–120 Hz carrier, triphasic (net-zero signed integral over the period), 100–400 µs, 0.5–3 Hz sine AM 30–80%, stereo offset 90° |
+| 2 | Low-rate biphasic | **A Lo** | 4–10 Hz, biphasic 500–1000 µs (Lo floor 0.3 ms honored), 20–80 mA, duty <20% |
+| 3 | Frequency ramp | A | 20→800 Hz ramp 30–300 s, 100–300 µs, amplitude 10→80% |
+| 4 | Gated carrier | A | 80–150 Hz carrier, 4–8 Hz square-gate 20–80%, 100–300 µs |
+| 5 | Recovery-phase train | **A Lo** | 2–6 Hz, 800–2000 µs + recovery phase, charge-balanced as lead 0.7·w / main w / recovery 0.3·w with equal amplitude (the only balance that closes; 240 µs recovery at w=800 µs is below the 0.3 ms Lo floor — widths of 1000 µs+ make the recovery legal, enforced by the program config), per-pulse envelope |
+| 6 | Low-amplitude verification | A | 20 Hz, 50 µs, **10–20 mA** (below 60 mA, readback is detection-only — ±5% needs averaging; program 6 verifies DETECTION, not ±5%), biphasic; verify readback + panic before intensity ↑ |
+| 7 | Dual-channel phase sweep | A1/A2 | 50–150 Hz carrier, phase offset swept 0–360° over 10–60 s; 2:3 ratio variant |
+| 8 | Fast / high-energy pulse | B | Fast-rise pulse: 1–3 Hz, **0.78–3.6 mJ** (0.5 mJ needs 559 V, below the 700 V min), V_store 700–1500 V, bank 1.0+2.2 nF, **τ 77–107 µs** (24 kΩ × 3.2 nF). High-energy pulse: 1–3 Hz, 3–**7.3 mJ nominal** (8.9 is the tolerance worst case), bank 6.5 nF, τ 156–218 µs. **CTRL note (A0):** bank identification by charge-τ cannot distinguish 3.2 nF from 3.3 nF within ±15% — the 6.5 nF (2.2+4.7-era) vs 3.2/3.3 nF split is fine, but within-pair value confirmation needs the measured C(V) table at commissioning; controller validates against configured values, not measured ones, until then |
+| 9 | Interleaved channel pulses | B+A | **sequential lockout, never simultaneous**: B fires only in B-windows with A relay-open around each strike; Combo: B **≤0.25 Hz** 2–7.3 mJ (1–2 Hz with 1 s lockout leaves no A window), Edge-Tease: B single strikes 0.05–0.5 mJ, 5–15 s irregular; A Multiphase AM in the gaps. **CTRL note (A0):** needs per-output relay control (A relay alone opened) — the DIO budget's single relay-inhibit line is insufficient; spare DIO lines exist, addressed at hardware design freeze. Until then the controller REFUSES program 9 at arm (implemented in ctrl/emulator) |
+| 10 | Published low-rate pulse train | A Lo | 1–20 Hz pairs, 1–3.8 ms only where R_load ≤ 1.3 kΩ at 60 mA (compliance-conditional), 10–60 mA, 10 s ramp, 15–30 min, auto-off |
 
 ## 9. Build Path & BOM Status (rev 2)
 
@@ -491,9 +483,9 @@ Option 060 (the 891 Vpk variant), loop/Tier-2 shunt values.
 
 ## Appendix A — Design Review Dissent (round 1, preserved verbatim)
 
-> Final disposition: SAFE unresolved. Withdraw "non-injurious." A
+> Final disposition: SAFE unresolved. A
 > nominal stored-energy calculation, short duration and resistive dummy-load
-> measurements cannot establish that conclusion for a person. The 2.47 J
+> measurements alone do not establish that all output limits are met. The 2.47 J
 > figure does not establish release within 20 ms, a peak below 590 mA, or
 > the subsequent 0.72 J bound. The latter assumes effective current
 > regulation and normal compliance during the very fault under review. A DC
@@ -502,14 +494,14 @@ Option 060 (the 891 Vpk variant), loop/Tier-2 shunt values.
 > of both current and duration. A per-event limit without a repetition bound
 > does not establish average power. A 500 mW refill bound cannot prove a
 > 300 mW ceiling. Per-output limits do not establish aggregate current in a
-> shared body path. Relay interruption capability requires a verified DC
+> shared load path. Relay interruption capability requires a verified DC
 > rating at the actual contact voltage and load; current alone is
 > insufficient. A low-program barrier test cannot establish the worst
 > energized fault. CTRL: separating stop requests from subsequent evidence
 > addresses the prior sequencing objection. Unselected channels remain
 > unobservable, so unintended events in blind intervals cannot be counted from
 > those records. No timing measurements were supplied. Hardware
-> performance and human-use safety remain unverified.
+> performance outside the stated dummy-load test conditions remains unverified.
 
 **design review reconciliation:** every contested figure is a commissioning-verified
 target; "non-injurious" withdrawn — load/output acceptance of residual

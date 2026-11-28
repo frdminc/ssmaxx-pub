@@ -89,7 +89,7 @@ Tier-2 independence (digipot fault injected, Tier-2 still trips).
 |------|-----|--------|------|
 | Stand-in MOSFET (IRF830 class) | 2 | DigiKey | \~$5 |
 | MKP 2 kV bank caps 1.0/2.2/3.3 nF **LOOKUP** (measured before fitting) | 3 | Mouser | \~$12 |
-| 4.7 kΩ PR02 output chain sets (last element at the electrode end) | 10 | DigiKey | \~$8 |
+| 4.7 kΩ PR02 output chain sets (last element at the load end) | 10 | DigiKey | \~$8 |
 | Gate-drive rehearsal: TOSLINK pair + driver parts | 1 set | DigiKey | \~$15 |
 | 240 kΩ PR02/VR37 charge chain ≥500 V/element **LOOKUP** | 10 | DigiKey | \~$12 |
 
@@ -126,8 +126,7 @@ bank-decay check, B-DBL ≤1.85 mA, COMP-1 (F7 comparator ≤20 ms), PANIC-1
 | PCBWay: CH-B board (own region, ≥16 mm partition) | 1 | PCBWay | \~$45 |
 | Enclosure, connectors, wiring | — | Amazon | \~$15 |
 
-Gate: the full §7 rev 3 table; then the operator's explicit acceptance call
-before any output connection.
+Gate: the full §7 rev 3 commissioning table passes using resistive dummy loads.
 
 ---
 

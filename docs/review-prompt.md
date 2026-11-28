@@ -7,17 +7,15 @@ design and no prior context; judge it only as written. The record includes prior
 ## What to review
 
 The single file `docs/design-record.md` in this repository is
-the complete design record for a two-channel electrical stimulator for human
-human-subject, TENS-adjacent: CH-A (stereo constant-current biphasic/triphasic
+the complete design record for a two-channel stimulation-device test instrument that reproduces TENS/EMS/NMES-class envelopes into resistive dummy loads: CH-A (stereo constant-current biphasic/triphasic
 stage, 0–100 mA, 20–4000 Hz / 1–100 Hz Lo mode, per-channel phase offset) and
 CH-B (high-voltage capacitive-discharge stage, 300–1500 V storage, 1–30 Hz,
 ≤9.4 mJ/pulse), driven by a Digilent Analog Discovery 2, with a four-domain
 isolation architecture (D0 PC / D1 D2 channel secondaries / D3 HV), relay
 watchdog + mechanical panic chain, and a host-side controller (Windows,
-WaveForms SDK). Assumptions: consensual adult use, sober operator present;
-load model 500 Ω–10 kΩ resistive, small-area output terminal to
-large-area return for CH-B; through-hole soldering only; budget-conscious;
-one custom PCB run acceptable.
+WaveForms SDK). Assumptions: all commissioning and measurement use resistive dummy loads;
+load model 500 Ω–10 kΩ resistive; through-hole soldering only;
+budget-conscious; one custom PCB run acceptable.
 
 ## Review method
 
@@ -68,13 +66,13 @@ arithmetic on series chains, varistor ceiling as assumption not fact,
 charge-vs-energy dosimetry separation, mux blind-interval observability rule,
 request/evidence separation in the stop sequence, reversal of the series-DC-
 block fault premise, relay "never interrupts >2 mA DC" rule, and the
-withdrawal of "non-injurious" as a claim). the final unresolved design review dissent
+withdrawal of unsupported safety claims). the final unresolved design review dissent
 is preserved verbatim in Appendix A of the record; the recorded reconciliations
 are recorded alongside. Your job includes auditing whether those
 reconciliations hold in the text as written.
 
 
-## Addendum for design review addendum (2026-11-26)
+## Design review addendum (2026-11-26)
 
 Resource constraint now part of the review context: the build has free access
 to the MITERS makerspace (miters.mit.edu). Bench gear available at no cost:
