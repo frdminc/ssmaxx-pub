@@ -171,9 +171,13 @@ start at 100 kΩ, there is no 4.7 kΩ in those series (B8) — 23.5 kΩ nominal;
 one-short → 18.8 kΩ → 84 mA peak, within the invariant; the LAST 4.7 kΩ
 element sits at the load end of the lead so lead capacitance
 (100 pF at 1575 V = 0.16 µC) discharges through series limit (B12); terminal 10 MΩ always-on bleed + bank 4.8 MΩ
-relay-switched bleed (break-before-make); output relay = HV reed class
-(≥2.5 kVDC open contact, ≥5 kV coil-contact — G2R-2 rejected: 1000 VAC
-open-contact < 1500 V DC, 125 VDC switching, 8 mm creepage).
+relay-switched bleed (break-before-make); output relay = HV reed class —
+**Pickering 68 Form A 200 W version** (lookup-gate decision 2026-11-28:
+the B relay load 1500 V x 65 mA = 97.5 W exceeds the 50 W rating of Standex
+H and Pickering 67/68 standard parts; the 200 W Form A covers it with the
+same architecture; PN/stock verification pending in the pre-build lookup).
+G2R-2 remains rejected: 1000 VAC open-contact < 1500 V DC, 125 VDC
+switching, 8 mm creepage.
 
 **Bounds (by construction; V_clamp_max 1575 V ASSUMED → measured in
 CLAMP-1):** E_store = ½ × 7.15 nF × 1575² = **8.9 mJ** worst-case; I_pk =
@@ -454,6 +458,20 @@ bank ≤6.5 nF):**
    **point-to-point CH-B in its own enclosure region**.
 3. **One PCBWay through-hole run** for the final CH-A board; CH-B on its own
    PCB if creepage control demands it.
+
+**Part-availability decisions (lookup gate, 2026-11-28):** (1) LM3886TF/NOPB
+is BACKORDERED — zero authorized stock at TI/Mouser/TME/Newark; decision:
+wait, no substitution. (2) HCPL-7520 Option 060 in DIP is factory-order only
+(min 1050) — the -560E SMD gull-wing (same 891 Vpk) on a purpose-made slotted
+carrier is the pick; merges with the AMC1311B carrier question (a standard
+7.62 mm SOIC adapter would defeat the 8.5 mm DWV creepage). (3) 63 mA fuse
+(IEC 60127-2): holds up to 60 min at 94.5 mA — it bounds SUSTAINED
+over-current (opens at 160 mA in 1-20 s), not 100 mA continuous; the thermal
+gate and program duty limits carry that burden. (4) Budget corrections:
+8 reeds ≈ USD 377-575 (not ~200); DC-block caps ≈ USD 105 (47 µF/400 V does
+not exist in MKP1848C — the part is MKP1848C65050JP4 50 µF/500 V); ±15 V
+reinforced module ≈ USD 73 (REM3, 1.5 W/rail — bottom of band); realistic
+total ≈ USD 1,400.
 
 **BOM changes vs rev 2 (rev 3):** AMC1311B ×2 (was ×1
 non-B; B grade for ±1.5 mV offset; the tap is 43 kΩ not 4.0 kΩ); HV reeds
